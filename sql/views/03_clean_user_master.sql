@@ -1,0 +1,7 @@
+CREATE OR REPLACE VIEW clean.user_master AS
+SELECT
+    CUSTOMER_ID,
+    USER_KEY,
+    REGISTRATION_TIMESTAMP,
+    CREATION_DATE
+FROM raw.user_master
