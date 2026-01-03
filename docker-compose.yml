@@ -1,0 +1,13 @@
+services:
+  playground:
+    build: .
+    container_name: duckdb-sql-playground
+    ports:
+      - "8888:8888"
+    environment:
+      - JUPYTER_TOKEN=duckdb
+    volumes:
+      - .:/app
+      - ./data/parquet:/app/data/parquet
+      - ./db:/app/db
+    working_dir: /app

@@ -148,6 +148,44 @@ This keeps business logic **versioned, readable, and reusable**.
 
 ---
 
+## Docker (Optional)
+
+This project can also be run fully inside Docker.
+
+Docker will:
+
+- Build the DuckDB database
+- Create raw tables and clean views
+- Start a notebook server inside the container
+
+### Build and run
+
+From the project root:
+
+    docker compose up --build
+
+After startup, the logs will show a URL similar to:
+
+    http://127.0.0.1:8888
+
+Use the following token when prompted:
+
+    duckdb
+
+### Running SQL inside Docker
+
+You can execute SQL commands using the CLI inside the container:
+
+    docker compose exec playground python -m src.run_sql "SHOW TABLES FROM clean"
+
+Example:
+
+    docker compose exec playground python -m src.run_sql "SELECT COUNT(*) FROM clean.fact_order_table"
+
+The DuckDB database is persisted locally via a mounted volume (`db/`).
+
+---
+
 ## Design Principles
 
 - Raw tables are immutable
@@ -164,7 +202,7 @@ This keeps business logic **versioned, readable, and reusable**.
 - [x] Clean view layer via SQL files
 - [x] Notebook exploration
 - [x] CLI SQL playground
-- [ ] Dockerized environment
+- [x] Dockerized environment
 - [ ] Analytics marts
 - [ ] Query examples & SQL challenges
 
@@ -174,6 +212,10 @@ This keeps business logic **versioned, readable, and reusable**.
 
     python -m src.setup_db
     python -m src.run_sql "SHOW TABLES FROM clean"
+
+Or using Docker:
+
+    docker compose up --build
 
 ---
 
