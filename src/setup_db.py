@@ -1,4 +1,5 @@
 import duckdb
+import sys
 from src.config import DATA_DIR, DB_PATH, SQL_DIR, VIEWS_DIR
 from src.utils import read_sql_file
 
@@ -12,8 +13,16 @@ PARQUET_FILES = {
 
 def main():
     DB_PATH.parent.mkdir(exist_ok=True)
-
-    con = duckdb.connect(DB_PATH)
+    try:
+        con = duckdb.connect(DB_PATH)
+    except duckdb.IOException:
+        print(
+            "\n❌ DuckDB database is locked.\n"
+            "Close any open notebooks or Python sessions using the database\n"
+            "and try running this command again.\n"
+        )
+        sys.exit(1)
+        
     con.execute("PRAGMA threads=4")
     con.execute("PRAGMA memory_limit='2GB'")
 
