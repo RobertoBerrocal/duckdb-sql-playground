@@ -17,4 +17,4 @@ COPY . .
 EXPOSE 8888
 
 # Build DB then start a notebook server
-CMD ["bash", "-lc", "python -m src.setup_db && jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token=${JUPYTER_TOKEN:-duckdb} --NotebookApp.password=''"]
+CMD ["bash", "-lc", "python -m src.setup_db && jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --IdentityProvider.token=${JUPYTER_TOKEN:-duckdb} --ServerApp.password=''"]
