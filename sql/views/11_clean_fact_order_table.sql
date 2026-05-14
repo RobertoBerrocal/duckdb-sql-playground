@@ -48,4 +48,3 @@ CREATE OR REPLACE VIEW clean.fact_order_table AS
                     OPERATOR_ID
                 )
             FROM raw.fact_order_table
-            ORDER BY ORDER_TIMESTAMP DESC, ORDER_ID

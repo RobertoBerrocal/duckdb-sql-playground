@@ -33,4 +33,3 @@ CREATE OR REPLACE VIEW clean.fact_operation_table AS
                     VOLUME
                 )
             FROM raw.fact_operation_table
-            ORDER BY ORDER_DATE DESC, ORDER_TIME

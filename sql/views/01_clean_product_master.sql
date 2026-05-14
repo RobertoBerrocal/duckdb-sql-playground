@@ -15,9 +15,9 @@ SELECT
     END AS SKU_OWN_CATALOG,
     SKU_CONTAINER,
     CASE
-        WHEN SKU_IS_RETURNABLE = TRUE  THEN 'yes'
-        WHEN SKU_IS_RETURNABLE = FALSE THEN 'no'
-        WHEN SKU_IS_RETURNABLE = 0     THEN 'no info'
+        WHEN LOWER(TRIM(CAST(SKU_IS_RETURNABLE AS VARCHAR))) IN ('true', '1', 'yes', 'y') THEN 'yes'
+        WHEN LOWER(TRIM(CAST(SKU_IS_RETURNABLE AS VARCHAR))) IN ('false', 'no', 'n') THEN 'no'
+        WHEN LOWER(TRIM(CAST(SKU_IS_RETURNABLE AS VARCHAR))) IN ('0', 'no info', 'unknown', '') THEN 'no info'
         ELSE NULL
     END AS SKU_RETURNABLE_FLAG,
     CASE

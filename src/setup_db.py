@@ -1,5 +1,7 @@
-import duckdb
 import sys
+
+import duckdb
+
 from src.config import DATA_DIR, DB_PATH, SQL_DIR, VIEWS_DIR
 from src.utils import read_sql_file
 
@@ -13,45 +15,55 @@ PARQUET_FILES = {
 
 def main():
     DB_PATH.parent.mkdir(exist_ok=True)
+    con = None
+
     try:
         con = duckdb.connect(DB_PATH)
     except duckdb.IOException:
         print(
-            "\n❌ DuckDB database is locked.\n"
+            "\nDuckDB database is locked.\n"
             "Close any open notebooks or Python sessions using the database\n"
             "and try running this command again.\n"
         )
         sys.exit(1)
-        
-    con.execute("PRAGMA threads=4")
-    con.execute("PRAGMA memory_limit='2GB'")
 
-    # 1) Schemas
-    con.execute(read_sql_file(SQL_DIR / "00_schemas.sql"))
+    try:
+        con.execute("PRAGMA threads=4")
+        con.execute("PRAGMA memory_limit='2GB'")
+        con.execute("BEGIN TRANSACTION")
 
-    # 2) Raw tables
-    for table, filename in PARQUET_FILES.items():
-        parquet_path = DATA_DIR / filename
-        if not parquet_path.exists():
-            raise FileNotFoundError(f"Missing parquet file: {parquet_path}")
+        # 1) Schemas
+        con.execute(read_sql_file(SQL_DIR / "00_schemas.sql"))
 
-        con.execute(f"DROP TABLE IF EXISTS raw.{table}")
-        con.execute(f"""
-            CREATE TABLE raw.{table} AS
-            SELECT * FROM read_parquet('{parquet_path.as_posix()}');
-        """)
+        # 2) Raw tables
+        for table, filename in PARQUET_FILES.items():
+            parquet_path = DATA_DIR / filename
+            if not parquet_path.exists():
+                raise FileNotFoundError(f"Missing parquet file: {parquet_path}")
 
-    print("✅ Raw tables created")
+            con.execute(f"DROP TABLE IF EXISTS raw.{table}")
+            con.execute(f"""
+                CREATE TABLE raw.{table} AS
+                SELECT * FROM read_parquet('{parquet_path.as_posix()}');
+            """)
 
-    # 3) Clean views
-    view_files = sorted(VIEWS_DIR.glob("*.sql"))
-    for view in view_files:
-        con.execute(read_sql_file(view))
+        print("Raw tables created")
 
-    print("✅ Clean views created")
-    print(con.execute("SHOW TABLES FROM clean").fetchdf())
+        # 3) Clean views
+        view_files = sorted(VIEWS_DIR.glob("*.sql"))
+        for view in view_files:
+            con.execute(read_sql_file(view))
 
-    con.close()
+        con.execute("COMMIT")
+        print("Clean views created")
+        print(con.execute("SHOW TABLES FROM clean").fetchdf())
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
+    finally:
+        if con is not None:
+            con.close()
+
 
 if __name__ == "__main__":
     main()
