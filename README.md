@@ -13,7 +13,7 @@ No external database. No cloud setup. Just DuckDB.
 This project uses a public e-commerce dataset available on Kaggle.
 
 **Source:**
-    https://www.kaggle.com/datasets/________
+    TODO: add the original Kaggle dataset URL.
 
 The dataset contains:
 
@@ -52,7 +52,7 @@ This dataset and setup allow you to practice **a wide range of SQL topics**, fro
     ├── sql/
     │   ├── 00_schemas.sql
     │   ├── views/                # clean, typed views
-    │   └── metrics/              # advanced SQL queries / KPIs
+    │   └── queries/              # advanced SQL queries / KPIs
     ├── src/
     │   ├── setup_db.py           # builds the DuckDB database
     │   └── run_sql.py            # SQL playground (CLI)
@@ -64,6 +64,9 @@ This dataset and setup allow you to practice **a wide range of SQL topics**, fro
 
 ## Local Setup
 
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
     python -m src.setup_db
 
 This command:
@@ -79,6 +82,14 @@ This command:
 Run SQL directly from the terminal:
 
     python -m src.run_sql "SHOW TABLES FROM clean"
+
+Run a `.sql` file:
+
+    python -m src.run_sql --file sql/queries/orders_queries.sql --read-only
+
+Return machine-readable output:
+
+    python -m src.run_sql "SELECT COUNT(*) AS orders FROM clean.fact_order_table" --format json --read-only
 
 Or explore interactively using the notebook:
 
